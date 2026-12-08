@@ -43,7 +43,31 @@ The `dist/` folder is a static site: upload it to Netlify, Vercel, GitHub Pages,
 | `src/lib/site.ts` | Smooth scroll, scroll animations, reveals, counters, cursor, nav |
 | `src/lib/sensors.ts` | The dashboard's simulated sensor data |
 | `src/lib/chart.ts` | SVG line chart with crosshair tooltip and keyboard support |
-| `src/style.css` | All styling. Colours are CSS variables at the top, taken from the logo: cream `#fef8ec`, forest `#183908`, leaf `#366c0f`, gold `#c39b3e`, plus a vermillion accent (`--vermillion` `#e34234`, `--hot` `#d13a2c` for buttons and small text) for buttons, section labels, progress and highlights. The site is white (`:root`), with a dark forest theme only for the dashboard panel and the footer (`.dash, .footer`). The 3D scene's white backdrop is `BG` in `src/lib/scene.ts`. |
+| `src/style.css` | All styling. Colours are CSS variables at the top (see [Colour scheme](#colour-scheme)) |
+
+## Colour scheme
+
+The palette comes from the Harvest Pod logo, with vermillion added as a lively accent. All colours are CSS variables at the top of `src/style.css`.
+
+| Colour | Hex | Variable | Where it is used |
+|---|---|---|---|
+| White | `#ffffff` | `--bg` | Page background |
+| Forest green | `#183908` | `--forest`, `--text` | Headings and body text (the logo lettering) |
+| Leaf green | `#366c0f` | `--leaf-green`, `--accent` | Links, tags, chips, check marks (the logo leaves) |
+| Gold | `#c39b3e` | `--gold`, `--accent-2` | Logo drop, floor rings in the 3D scene, details (the logo drop) |
+| Cream | `#fef8ec` | `--cream` | Text on dark green; the paper colour of the logo |
+| Vermillion | `#e34234` | `--vermillion` | Background glows, progress bar, decorative highlights |
+| Deep vermillion | `#d13a2c` | `--hot` | Buttons, section labels, focus outlines (slightly deeper so white text and small labels stay readable) |
+
+**Themes.** The site is white with forest green text (`:root`). The monitoring dashboard panel and the footer use a dark forest theme (`.dash, .footer`): background `#0b1706`, cream text, gold `#d9b55c` accents.
+
+**Background glows.** White fades into soft vermillion glows: a slowly drifting layer over the hero and 3D story (`body::after`) and two glows in each content section (`.section`). Strength is the alpha value, for example `rgb(var(--glow-rgb) / 0.3)`; raise or lower it to change how strong the glows are.
+
+**3D scene.** The backdrop is white (`BG` in `src/lib/scene.ts`), the floor rings are polished gold, and the floating water drop and the tank water are light blue. The drop's tint is set in its material (`attenuationColor`, `attenuationDistance`). Very saturated blues turn purple in the scene's tone mapping, so keep it light.
+
+**Charts.** The dashboard's chart line colours (`src/lib/sensors.ts`) are separate from the brand palette so the three series stay easy to tell apart.
+
+To try a different accent colour, change `--vermillion`, `--glow-rgb`, `--hot` and `--hot-rgb`.
 
 ### 3D quality levels
 
