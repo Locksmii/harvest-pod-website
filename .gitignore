@@ -1,0 +1,19 @@
+# dependencies and build output
+node_modules
+dist
+
+# local tool settings (machine-specific)
+.claude/
+
+# old pre-React copy of the site, kept only on this computer
+backup-vanilla-js/
+
+# secrets and environment files
+.env
+.env.*
+*.local
+
+# logs and OS clutter
+*.log
+.DS_Store
+Thumbs.db
