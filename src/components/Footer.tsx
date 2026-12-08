@@ -6,7 +6,7 @@ export function Footer() {
     <footer className="footer">
       <div className="container footer-inner">
         <a className="brand" href="#top">
-          <Brand />
+          <Brand tone="light" />
         </a>
         <p className="muted">Fresh food, grown in water.</p>
         <QualityControl />

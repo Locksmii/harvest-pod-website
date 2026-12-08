@@ -132,7 +132,12 @@ export function initSite(): () => void {
       if (loader) tl.to(loader, { opacity: 0, duration: 0.7, ease: 'power2.out', onComplete: () => loader.remove() });
       tl.from('.hero .word > span', { yPercent: 115, duration: 1.1, stagger: 0.07, ease: 'power4.out' }, loader ? '-=0.3' : 0)
         .from('.hero [data-hero]', { y: 24, opacity: 0, duration: 0.9, stagger: 0.1, ease: 'power3.out' }, '-=0.8')
-        .from('.nav', { y: -30, opacity: 0, duration: 0.8, ease: 'power3.out' }, '<');
+        // Fade the nav in and slide its contents, not the nav itself: the nav's own CSS transform
+        // (hide on scroll) must stay free, and a leftover inline transform once left it stuck too high.
+        .from('.nav', { opacity: 0, duration: 0.8, ease: 'power2.out', clearProps: 'opacity' }, '<')
+        .from('.nav > .brand, .nav-links > a, .nav > .nav-cta, .nav > .nav-toggle', {
+          y: -24, opacity: 0, duration: 0.8, stagger: 0.04, ease: 'power3.out', clearProps: 'transform,opacity',
+        }, '<');
     }
     const bar = $('.loader-bar span');
     if (bar) gsap.to(bar, { scaleX: 1, duration: 0.9, ease: 'power2.inOut', onComplete: intro });

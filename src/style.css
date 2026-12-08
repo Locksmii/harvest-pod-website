@@ -181,14 +181,16 @@ body::after {
 .nav {
   position: fixed; top: 0; left: 0; right: 0; z-index: 100;
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
-  padding: 18px clamp(20px, 4vw, 48px);
+  padding: 14px clamp(20px, 4vw, 48px);
   transition: transform 0.5s var(--ease), background 0.4s, padding 0.4s;
 }
-.nav.is-scrolled { background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); padding-block: 12px; }
+.nav.is-scrolled { background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); padding-block: 8px; }
 .nav.is-hidden { transform: translateY(-110%); }
-.brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 20px; font-weight: 500; }
-.brand b { color: var(--accent); font-weight: 700; }
-.brand .logo-mark { width: 32px; height: 32px; }
+.brand { display: inline-flex; align-items: center; flex: none; }
+/* the round main logo: large enough for the ring lettering and the "HP" monogram to read clearly */
+.brand-logo { display: block; height: 88px; width: 88px; transition: height 0.4s var(--ease), width 0.4s var(--ease); }
+.nav.is-scrolled .brand-logo { height: 72px; width: 72px; }
+.footer .brand-logo { height: 112px; width: 112px; }
 .nav-links { display: flex; gap: 6px; }
 .nav-links a { padding: 8px 14px; border-radius: 999px; font-size: 14px; color: var(--muted); transition: color 0.3s, background 0.3s; }
 .nav-links a:hover, .nav-links a.is-active { color: var(--text); background: var(--tint-strong); }
@@ -509,8 +511,11 @@ html.no-webgl .quality { display: none; }
 
 @media (max-width: 900px) {
   body { font-size: 16px; }
+  .nav { padding-block: 10px; }
+  .brand-logo { height: 72px; width: 72px; }
+  .nav.is-scrolled .brand-logo { height: 60px; width: 60px; }
   .nav-links {
-    position: fixed; left: 12px; right: 12px; top: 70px; flex-direction: column; gap: 2px;
+    position: fixed; left: 12px; right: 12px; top: 100px; flex-direction: column; gap: 2px;
     padding: 12px; border-radius: 22px; background: rgba(255, 255, 255, 0.97); border: 1px solid var(--line); box-shadow: var(--shadow);
     backdrop-filter: blur(16px); opacity: 0; transform: translateY(-10px); pointer-events: none;
     transition: opacity 0.3s, transform 0.4s var(--ease);

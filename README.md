@@ -39,7 +39,8 @@ The `dist/` folder is a static site: upload it to Netlify, Vercel, GitHub Pages,
 | `src/components/QualityControl.tsx` | The footer's 3D quality switch (Auto / High / Medium / Low) |
 | `src/lib/scene.ts` | The 3D scene. Each of the 5 build stages is labelled in `update()`; camera angles are in `CAM_KEYS` |
 | `src/lib/sceneTextures.ts` | Textures drawn in code: leaf veins, net-cup slots, LED board, bottle labels, brushed metal, glass smudges, water caustics |
-| `src/assets/` | Studio lighting (HDRI) and floor textures, CC0 from [Poly Haven](https://polyhaven.com): "Studio Small 09" and "Concrete Floor 01" |
+| `src/assets/` | Studio lighting (HDRI) and floor textures, CC0 from [Poly Haven](https://polyhaven.com): "Studio Small 09" and "Concrete Floor 01". The logo: the round main seal, `logo-seal.png` (colour, nav) and `logo-seal-light.png` (cream lettering, footer), cut from the brand artwork with transparent backgrounds. Replace them with exports from the original vector logo when available |
+| `src/components/LogoMark.tsx` | The `Brand` logo component used in the nav (`tone="color"`) and the footer (`tone="light"`) |
 | `src/lib/site.ts` | Smooth scroll, scroll animations, reveals, counters, cursor, nav |
 | `src/lib/sensors.ts` | The dashboard's simulated sensor data |
 | `src/lib/chart.ts` | SVG line chart with crosshair tooltip and keyboard support |
