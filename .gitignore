@@ -5,9 +5,6 @@ dist
 # local tool settings (machine-specific)
 .claude/
 
-# old pre-React copy of the site, kept only on this computer
-backup-vanilla-js/
-
 # secrets and environment files
 .env
 .env.*
