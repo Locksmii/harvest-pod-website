@@ -3,9 +3,9 @@
  *
  * Everything is built from code (no model files), so it loads instantly.
  * The page drives it through `state`:
- *   state.hero    0→1 while the hero section scrolls away (the water drop falls)
- *   state.story   0→1 across the pinned "How it works" section (5 build stages)
- *   state.pointerX / pointerY  -1→1 mouse position (parallax)
+ *   state.hero    0â†’1 while the hero section scrolls away (the water drop falls)
+ *   state.story   0â†’1 across the pinned "How it works" section (5 build stages)
+ *   state.pointerX / pointerY  -1â†’1 mouse position (parallax)
  *   state.paused  true when the 3D is fully covered by page content
  *
  * Story stages (each takes 1/5 of the story scroll):
@@ -17,6 +17,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -61,13 +62,14 @@ const TIERS: Record<QualityTier, {
   shadows: boolean;
   shadowSize: number;
   transmissionScale: number; // resolution of the refraction pass (water, bottles, drop)
+  bloom: boolean;            // the glow around bright parts
 }> = {
-  high: { pixelRatio: 2, msaa: 4, shadows: true, shadowSize: 2048, transmissionScale: 1 },
-  medium: { pixelRatio: 1, msaa: 0, shadows: true, shadowSize: 1024, transmissionScale: 0.5 },
-  low: { pixelRatio: 1, msaa: 0, shadows: false, shadowSize: 512, transmissionScale: 0.5 },
+  high: { pixelRatio: 2, msaa: 4, shadows: true, shadowSize: 2048, transmissionScale: 1, bloom: true },
+  medium: { pixelRatio: 1, msaa: 0, shadows: true, shadowSize: 1024, transmissionScale: 0.5, bloom: true },
+  low: { pixelRatio: 1, msaa: 0, shadows: false, shadowSize: 512, transmissionScale: 0.5, bloom: false },
 };
 const LOWER: Record<QualityTier, QualityTier | null> = { high: 'medium', medium: 'low', low: null };
-// Auto mode steps down when the typical frame takes longer than this (≈ 35 frames per second).
+// Auto mode steps down when the typical frame takes longer than this (â‰ˆ 35 frames per second).
 const SLOW_FRAME_MS = 1000 / 35;
 
 /** A starting level for auto mode, from what the browser tells us about the device. */
@@ -108,7 +110,7 @@ const WATER_MAX = 1.62;         // full water height
 const CUPS_X = [-1.5, -0.5, 0.5, 1.5];
 const CUPS_Z = [-0.75, 0, 0.75];
 
-/* Camera key-frames along the master timeline T (hero 0→1, then 5 stages 1→6). */
+/* Camera key-frames along the master timeline T (hero 0â†’1, then 5 stages 1â†’6). */
 const CAM_KEYS: { T: number; p: Vec3; t: Vec3 }[] = [
   { T: 0.0, p: [0, 2.7, 12.5], t: [0, 2.45, 0] },
   { T: 1.5, p: [5.6, 5.3, 10.6], t: [0, 1.5, 0] },
@@ -189,7 +191,7 @@ function leafGeometry(seed: number, ruffle: number) {
       z -= 0.28 * w * (1 - v * v);                // cup along the midrib
       z += ruffle * Math.pow(Math.abs(v), 3) * Math.sin(u * 26 + v * 4 + phase) * w; // frilly edge
       pos.push(x, y, z);
-      uvs.push(j / SV, u); // across the leaf, base → tip
+      uvs.push(j / SV, u); // across the leaf, base â†’ tip
       c.copy(base).lerp(tip, Math.min(1, Math.pow(u, 0.7) + Math.abs(v) * 0.15));
       col.push(c.r, c.g, c.b);
     }
@@ -231,9 +233,9 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
 
-  // White studio backdrop. The value is far above 1 because the filmic tone mapping only
-  // reaches pure white (#fff, the page background) for very bright input.
-  const BG = new THREE.Color(14, 14, 14);
+  // Deep forest green, the same as --bg in style.css. The filmic tone mapping darkens very dark
+  // colours, so the input is raised until the rendered backdrop matches the page (#16300e).
+  const BG = new THREE.Color(0x16300e).multiply(new THREE.Color(2.75, 1.65, 2.5));
   const scene = new THREE.Scene();
   const fog = new THREE.Fog(BG, 16, 34);
   scene.background = BG;
@@ -283,6 +285,8 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
   // Rendered into a multisampled target (on higher quality levels) so edges stay smooth through the post-processing.
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }));
   composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.38, 0.45, 1.6);
+  composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
   const root = new THREE.Group();
@@ -290,7 +294,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
   const DOT = dotTexture();
 
   /* ---------- lights ---------- */
-  scene.add(new THREE.HemisphereLight(0xfffaf0, 0xe6e2d6, 0.6));
+  scene.add(new THREE.HemisphereLight(0xfff4dc, 0x16300e, 0.35));
   const key = new THREE.DirectionalLight(0xfff6ea, 1.7);
   key.position.set(5, 9, 6);
   key.castShadow = true;
@@ -316,22 +320,21 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
     // white powder-coated / HDPE panels (plinth, lid)
     white: new THREE.MeshPhysicalMaterial({ color: 0xe4e9e6, metalness: 0, roughness: 0.45, clearcoat: 0.25, clearcoatRoughness: 0.35 }),
     rubber: new THREE.MeshStandardMaterial({ color: 0x101413, roughness: 0.85 }),
-    glow: new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xe2b04a, emissiveIntensity: 1.6 }),
-    // polished gold, like the drop in the logo (floor rings)
-    gold: new THREE.MeshStandardMaterial({ color: 0xc39b3e, metalness: 1, roughness: 0.3 }),
+    glow: new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xe2b04a, emissiveIntensity: 2.8 }),
+    glowSoft: new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xe2b04a, emissiveIntensity: 1.2 }),
     cup: new THREE.MeshStandardMaterial({ color: 0x1e2423, roughness: 0.6, side: THREE.DoubleSide }),
     // slotted net pot: the alpha map cuts the slots out
     cupNet: new THREE.MeshStandardMaterial({ color: 0x1e2423, roughness: 0.6, side: THREE.DoubleSide, alphaMap: netAlpha, alphaTest: 0.5 }),
   };
   const shadow = <T extends THREE.Mesh>(m: T): T => { m.castShadow = true; m.receiveShadow = true; return m; };
 
-  /* ---------- ground: light polished concrete that fades into the white backdrop ---------- */
+  /* ---------- ground: dark polished terrazzo ---------- */
   const ground = new THREE.Mesh(
     new THREE.CircleGeometry(90, 64),
     new THREE.MeshPhysicalMaterial({
-      // plain colour (no speckled colour texture): only the surface relief and shine come from the scans
-      color: 0xf4f2ec, roughness: 1, metalness: 0, envMapIntensity: 0.4,
-      specularIntensity: 0.5,
+      color: 0x10240f, roughness: 1, metalness: 0, envMapIntensity: 0.3,
+      // green-tinted, softer shine so the warm lights don't turn the floor sandy
+      specularColor: 0x7fae6a, specularIntensity: 0.6,
       roughnessMap: loadTex(floorRoughUrl, false, 45),
       normalMap: loadTex(floorNormalUrl, false, 45),
       normalScale: new THREE.Vector2(0.6, 0.6),
@@ -340,17 +343,17 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   root.add(ground);
-  const grid = new THREE.PolarGridHelper(10, 24, 8, 96, 0x7fa860, 0xb7cba4);
+  const grid = new THREE.PolarGridHelper(10, 24, 8, 96, 0x3d6a1f, 0x1f3a10);
   const gridMat = grid.material as THREE.Material;
   gridMat.transparent = true;
-  gridMat.opacity = 0.3;
+  gridMat.opacity = 0.22;
   grid.position.y = 0.003;
   root.add(grid);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(3.7, 0.018, 8, 220), M.gold);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(3.7, 0.018, 8, 220), M.glow);
   ring.rotation.x = Math.PI / 2;
   ring.position.y = 0.01;
   root.add(ring);
-  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(4.5, 0.01, 8, 220), M.gold);
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(4.5, 0.01, 8, 220), M.glowSoft);
   ring2.rotation.x = Math.PI / 2;
   ring2.position.y = 0.01;
   root.add(ring2);
@@ -366,8 +369,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
   }
   const ambient = new THREE.Points(
     new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(ambPos, 3)),
-    // golden pollen-like specks (normal blending: added light would vanish on white)
-    new THREE.PointsMaterial({ size: 0.05, map: DOT, color: 0xc39b3e, transparent: true, opacity: 0.5, depthWrite: false })
+    new THREE.PointsMaterial({ size: 0.05, map: DOT, color: 0xf2d58a, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending })
   );
   root.add(ambient);
 
@@ -498,7 +500,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
   }
   const bubbles = new THREE.Points(
     new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(bubPos, 3)),
-    new THREE.PointsMaterial({ size: 0.065, map: DOT, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })
+    new THREE.PointsMaterial({ size: 0.065, map: DOT, color: 0xdafff8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })
   );
   bubbles.renderOrder = 7;
   tank.add(bubbles);
@@ -565,9 +567,9 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
   for (let i = 0; i < FLOW; i++) {
     flowData.push({ t: fr(), j: new THREE.Vector3((fr() - 0.5) * 0.05, (fr() - 0.5) * 0.05, (fr() - 0.5) * 0.05) });
   }
-  const FLOW_BLUE = new THREE.Color(0x2f8fd0), FLOW_GREEN = new THREE.Color(0x4f8f22);
+  const FLOW_BLUE = new THREE.Color(0x7fe9ff), FLOW_GREEN = new THREE.Color(0xb9e07a);
   const flowMat = new THREE.PointsMaterial({
-    size: 0.07, map: DOT, color: 0x2f8fd0, transparent: true, opacity: 0.95, depthWrite: false,
+    size: 0.07, map: DOT, color: 0x7fe9ff, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending,
   });
   const flow = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(flowPos, 3)), flowMat);
   flow.renderOrder = 9;
@@ -628,7 +630,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(colAttr, 3));
     const pts = new THREE.Points(geo, new THREE.PointsMaterial({
-      size: 0.075, map: DOT, vertexColors: true, transparent: true, depthWrite: false,
+      size: 0.075, map: DOT, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     }));
     pts.renderOrder = 9;
     root.add(pts);
@@ -689,8 +691,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
 
   const leafGeos = [leafGeometry(1, 0.12), leafGeometry(2, 0.2), leafGeometry(3, 0.08), leafGeometry(4, 0.26)];
   const rootMat = new THREE.MeshPhysicalMaterial({
-    // warm cream, a little deeper than pure white so the roots stand out on the white page
-    color: 0xe3d0a0, roughness: 0.5, sheen: 0.3, sheenColor: 0xffffff, sheenRoughness: 0.5,
+    color: 0xf3eedb, roughness: 0.5, sheen: 0.6, sheenColor: 0xffffff, sheenRoughness: 0.5,
     emissive: 0x6b5f35, emissiveIntensity: 0,
   });
   // Clay pebbles (expanded clay, the usual hydroponic growing medium) in every net cup.
@@ -797,11 +798,12 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
   dropGeo.computeVertexNormals();
   const dropBase = (dropGeo.attributes.position.array as Float32Array).slice();
   const drop = new THREE.Mesh(dropGeo, new THREE.MeshPhysicalMaterial({
-    // Clear water tinted to match the light blue of the tank water. The drop is small and sits on
-    // the very bright white backdrop (see BG), so it needs a stronger tint than the tank (waterMat)
-    // to show the same blue; a deeper, purer blue drifts toward purple in the filmic tone mapping.
-    color: 0xffffff, metalness: 0, roughness: 0.03, transmission: 1, thickness: 1.35, ior: 1.33,
-    attenuationColor: 0x7c9fb6, attenuationDistance: 0.42, clearcoat: 1, clearcoatRoughness: 0.03,
+    // Clear water tinted the light blue of the tank water. Against the dark green backdrop (see BG)
+    // see-through water would look almost black, so it gets a light blue tint and a faint blue
+    // glow of its own; a deeper, purer blue drifts toward purple in the filmic tone mapping.
+    color: 0x9fdcff, metalness: 0, roughness: 0.03, transmission: 1, thickness: 1.35, ior: 1.33,
+    attenuationColor: 0x58b8e6, attenuationDistance: 1.0, clearcoat: 1, clearcoatRoughness: 0.03,
+    emissive: 0x2f8fd0, emissiveIntensity: 0.35,
     specularIntensity: 1, envMapIntensity: 1.6,
   }));
   drop.position.set(0, 3.1, 0);
@@ -842,6 +844,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
       composer.renderTarget1.samples = q.msaa;
       composer.reset(); // rebuilds the render targets with the new sample count
     }
+    bloom.enabled = q.bloom;
     key.castShadow = q.shadows;
     if (key.shadow.mapSize.x !== q.shadowSize) {
       key.shadow.mapSize.setScalar(q.shadowSize);
@@ -890,7 +893,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
     /* camera */
     cameraAt(S.hero + p * 5);
     const aspect = W / H;
-    // Portrait screens: pull the camera back (×1.45 compensates for the vertical view offset).
+    // Portrait screens: pull the camera back (Ã—1.45 compensates for the vertical view offset).
     const zoom = desktop ? 1 : (1 + Math.max(0, 1 - aspect) * 1.8) * 1.45;
     camPos.sub(camTgt).multiplyScalar(zoom).add(camTgt);
     camPos.x += S.px * 0.7;
@@ -1057,7 +1060,8 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
     /* stage 5: reveal the roots: clearer glass and water, glowing roots */
     glassMat.opacity = lerp(0.14, 0.07, s5);
     waterMat.attenuationDistance = surfaceMat.attenuationDistance = lerp(1.0, 6, s5);
-    rootMat.emissiveIntensity = 0.04 + s5 * 0.08;
+    rootMat.emissiveIntensity = 0.12 + s5 * 0.3;
+    bloom.strength = 0.5 + s5 * 0.1;
   }
 
   const timer = new THREE.Timer();
@@ -1107,6 +1111,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
     envTarget.dispose();
     (studioEnv as THREE.WebGLRenderTarget | null)?.dispose();
     pmrem.dispose();
+    bloom.dispose();
     composer.dispose();
     renderer.dispose();
   }

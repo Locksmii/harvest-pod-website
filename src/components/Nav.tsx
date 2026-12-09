@@ -13,7 +13,7 @@ export function Nav() {
   return (
     <header className="nav">
       <a className="brand" href="#top" aria-label="Harvest Pod home">
-        <Brand />
+        <Brand tone="light" />
       </a>
       <nav className="nav-links" aria-label="Main">
         {LINKS.map((l) => <a key={l.href} href={l.href}>{l.label}</a>)}
