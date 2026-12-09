@@ -14,6 +14,8 @@ export function Nav() {
     <header className="nav">
       <a className="brand" href="#top" aria-label="Harvest Pod home">
         <Brand tone="auto" />
+        {/* the link's aria-label already names it, so screen readers skip the visible wordmark */}
+        <span className="wordmark" aria-hidden="true">Harvest Pod</span>
       </a>
       <nav className="nav-links" aria-label="Main">
         {LINKS.map((l) => <a key={l.href} href={l.href}>{l.label}</a>)}

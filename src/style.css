@@ -223,7 +223,14 @@ body::after {
 }
 .nav.is-scrolled { background: var(--nav-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); padding-block: 8px; }
 .nav.is-hidden { transform: translateY(-110%); }
-.brand { display: inline-flex; align-items: center; flex: none; }
+.brand { display: inline-flex; align-items: center; gap: 14px; flex: none; }
+/* "Harvest Pod" beside the seal, in the heading font */
+.wordmark {
+  font-family: var(--display); font-weight: 700; font-size: 24px; line-height: 1;
+  letter-spacing: -0.02em; color: var(--text); white-space: nowrap;
+  transition: font-size 0.4s var(--ease);
+}
+.nav.is-scrolled .wordmark { font-size: 21px; }
 /* the round main logo: large enough for the ring lettering and the "HP" monogram to read clearly */
 .brand-logo { display: block; height: 88px; width: 88px; transition: height 0.4s var(--ease), width 0.4s var(--ease); }
 .nav.is-scrolled .brand-logo { height: 72px; width: 72px; }
@@ -232,7 +239,8 @@ body::after {
 .logo-on-dark, html.dark .logo-on-light { display: none; }
 html.dark .logo-on-dark { display: block; }
 .nav-links { display: flex; gap: 6px; }
-.nav-links a { padding: 8px 14px; border-radius: 999px; font-size: 14px; color: var(--muted); transition: color 0.3s, background 0.3s; }
+.nav-links a { padding: 8px 14px; border-radius: 999px; font-size: 14px; color: var(--muted); white-space: nowrap; transition: color 0.3s, background 0.3s; }
+.nav-cta { white-space: nowrap; }
 .nav-links a:hover, .nav-links a.is-active { color: var(--text); background: var(--tint-strong); }
 .nav-cta-mobile { display: none; }
 .nav-toggle { display: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--toggle-bg); position: relative; }
@@ -547,6 +555,12 @@ html.no-webgl .quality { display: none; }
   .dash-grid { grid-template-columns: 1fr; }
   .dash-side { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
   .impact-grid { grid-template-columns: repeat(2, 1fr); }
+  /* narrow laptops: keep the seal, wordmark, links and button on one line */
+  .nav { gap: 16px; }
+  .wordmark, .nav.is-scrolled .wordmark { font-size: 20px; }
+  .brand { gap: 10px; }
+  .nav-links { gap: 2px; }
+  .nav-links a { padding: 8px 10px; }
 }
 
 @media (max-width: 900px) {
@@ -554,6 +568,8 @@ html.no-webgl .quality { display: none; }
   .nav { padding-block: 10px; }
   .brand-logo { height: 72px; width: 72px; }
   .nav.is-scrolled .brand-logo { height: 60px; width: 60px; }
+  .brand { gap: 10px; }
+  .wordmark, .nav.is-scrolled .wordmark { font-size: 20px; }
   .nav-links {
     position: fixed; left: 12px; right: 12px; top: 100px; flex-direction: column; gap: 2px;
     padding: 12px; border-radius: 22px; background: var(--menu-bg); border: 1px solid var(--line); box-shadow: var(--shadow);
