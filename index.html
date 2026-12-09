@@ -4,10 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Harvest Pod: Smart Hydroponic Systems</title>
-  <meta name="claude:search" content="A scroll-driven 3D website for a hydroponics company. As you scroll, a glass reservoir, pump, nutrient dosing, plants and roots assemble in five stages, followed by a live-style monitoring dashboard, impact figures, project portfolio and partnership form. Forest green design in the Harvest Pod logo colours: cream text, gold and leaf green details, with sky blue as the accent." />
+  <meta name="claude:search" content="A scroll-driven 3D website for a hydroponics company. As you scroll, a glass reservoir, pump, nutrient dosing, plants and roots assemble in five stages, followed by a live-style monitoring dashboard, impact figures, project portfolio and partnership form. Follows the system light/dark setting: a white design with forest green text in light mode, a forest green design with cream text in dark mode, in the Harvest Pod logo colours with vermillion as the accent." />
   <meta name="description" content="Harvest Pod designs smart, modular hydroponic systems that grow fresh food with up to 90% less water, all year round." />
-  <meta name="theme-color" content="#16300e" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#16300e" media="(prefers-color-scheme: dark)" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    // Light or dark theme, following the system setting. Runs before the page is drawn so it
+    // never flashes the wrong theme, and follows the setting if it changes. (See src/lib/theme.ts.)
+    (function () {
+      var q = window.matchMedia('(prefers-color-scheme: dark)');
+      var apply = function () { document.documentElement.classList.toggle('dark', q.matches); };
+      apply();
+      q.addEventListener('change', apply);
+    })();
+  </script>
+  <!-- favicons: the round Harvest Pod seal on its cream paper -->
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+  <link rel="icon" type="image/png" href="/favicon-192.png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 </head>
 <body>
   <!-- Loader: kept outside React so it shows instantly, before the app's JavaScript has loaded. -->

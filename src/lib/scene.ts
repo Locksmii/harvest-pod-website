@@ -3,9 +3,9 @@
  *
  * Everything is built from code (no model files), so it loads instantly.
  * The page drives it through `state`:
- *   state.hero    0â†’1 while the hero section scrolls away (the water drop falls)
- *   state.story   0â†’1 across the pinned "How it works" section (5 build stages)
- *   state.pointerX / pointerY  -1â†’1 mouse position (parallax)
+ *   state.hero    0→1 while the hero section scrolls away (the water drop falls)
+ *   state.story   0→1 across the pinned "How it works" section (5 build stages)
+ *   state.pointerX / pointerY  -1→1 mouse position (parallax)
  *   state.paused  true when the 3D is fully covered by page content
  *
  * Story stages (each takes 1/5 of the story scroll):
@@ -47,10 +47,14 @@ export interface SceneHandle {
   dispose: () => void;
   /** Switch between automatic quality and a fixed level. */
   setQuality: (preference: QualityPreference) => void;
+  /** Switch between the light look (white studio) and the dark look (forest green). */
+  setTheme: (dark: boolean) => void;
 }
 
 export interface SceneOptions {
   quality?: QualityPreference;
+  /** Start in the dark look (follows the system light/dark setting; see theme.ts). */
+  dark?: boolean;
   /** Called whenever the level being rendered changes (including automatic step-downs). */
   onTierChange?: (tier: QualityTier) => void;
 }
@@ -69,7 +73,7 @@ const TIERS: Record<QualityTier, {
   low: { pixelRatio: 1, msaa: 0, shadows: false, shadowSize: 512, transmissionScale: 0.5, bloom: false },
 };
 const LOWER: Record<QualityTier, QualityTier | null> = { high: 'medium', medium: 'low', low: null };
-// Auto mode steps down when the typical frame takes longer than this (â‰ˆ 35 frames per second).
+// Auto mode steps down when the typical frame takes longer than this (≈ 35 frames per second).
 const SLOW_FRAME_MS = 1000 / 35;
 
 /** A starting level for auto mode, from what the browser tells us about the device. */
@@ -110,7 +114,7 @@ const WATER_MAX = 1.62;         // full water height
 const CUPS_X = [-1.5, -0.5, 0.5, 1.5];
 const CUPS_Z = [-0.75, 0, 0.75];
 
-/* Camera key-frames along the master timeline T (hero 0â†’1, then 5 stages 1â†’6). */
+/* Camera key-frames along the master timeline T (hero 0→1, then 5 stages 1→6). */
 const CAM_KEYS: { T: number; p: Vec3; t: Vec3 }[] = [
   { T: 0.0, p: [0, 2.7, 12.5], t: [0, 2.45, 0] },
   { T: 1.5, p: [5.6, 5.3, 10.6], t: [0, 1.5, 0] },
@@ -191,7 +195,7 @@ function leafGeometry(seed: number, ruffle: number) {
       z -= 0.28 * w * (1 - v * v);                // cup along the midrib
       z += ruffle * Math.pow(Math.abs(v), 3) * Math.sin(u * 26 + v * 4 + phase) * w; // frilly edge
       pos.push(x, y, z);
-      uvs.push(j / SV, u); // across the leaf, base â†’ tip
+      uvs.push(j / SV, u); // across the leaf, base → tip
       c.copy(base).lerp(tip, Math.min(1, Math.pow(u, 0.7) + Math.abs(v) * 0.15));
       col.push(c.r, c.g, c.b);
     }
@@ -233,9 +237,15 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
 
-  // Deep forest green, the same as --bg in style.css. The filmic tone mapping darkens very dark
-  // colours, so the input is raised until the rendered backdrop matches the page (#16300e).
-  const BG = new THREE.Color(0x16300e).multiply(new THREE.Color(2.75, 1.65, 2.5));
+  // Two looks that follow the system light/dark setting (see setTheme below), each matching the page:
+  //  - light: a white studio. The value is far above 1 because the filmic tone mapping only
+  //    reaches pure white (#fff, the page background) for very bright input.
+  //  - dark: forest green (#16300e, --bg in dark mode). The tone mapping darkens very dark
+  //    colours, so the input is raised until the rendered backdrop matches the page.
+  let dark = options.dark ?? false;
+  const BG_LIGHT = new THREE.Color(14, 14, 14);
+  const BG_DARK = new THREE.Color(0x16300e).multiply(new THREE.Color(2.75, 1.65, 2.5));
+  const BG = (dark ? BG_DARK : BG_LIGHT).clone();
   const scene = new THREE.Scene();
   const fog = new THREE.Fog(BG, 16, 34);
   scene.background = BG;
@@ -294,7 +304,8 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
   const DOT = dotTexture();
 
   /* ---------- lights ---------- */
-  scene.add(new THREE.HemisphereLight(0xfff4dc, 0x16300e, 0.35));
+  const hemi = new THREE.HemisphereLight(); // colours and strength set by setTheme
+  scene.add(hemi);
   const key = new THREE.DirectionalLight(0xfff6ea, 1.7);
   key.position.set(5, 9, 6);
   key.castShadow = true;
@@ -322,33 +333,39 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
     rubber: new THREE.MeshStandardMaterial({ color: 0x101413, roughness: 0.85 }),
     glow: new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xe2b04a, emissiveIntensity: 2.8 }),
     glowSoft: new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xe2b04a, emissiveIntensity: 1.2 }),
+    // polished gold, like the drop in the logo (floor rings in the light look)
+    gold: new THREE.MeshStandardMaterial({ color: 0xc39b3e, metalness: 1, roughness: 0.3 }),
     cup: new THREE.MeshStandardMaterial({ color: 0x1e2423, roughness: 0.6, side: THREE.DoubleSide }),
     // slotted net pot: the alpha map cuts the slots out
     cupNet: new THREE.MeshStandardMaterial({ color: 0x1e2423, roughness: 0.6, side: THREE.DoubleSide, alphaMap: netAlpha, alphaTest: 0.5 }),
   };
   const shadow = <T extends THREE.Mesh>(m: T): T => { m.castShadow = true; m.receiveShadow = true; return m; };
 
-  /* ---------- ground: dark polished terrazzo ---------- */
-  const ground = new THREE.Mesh(
-    new THREE.CircleGeometry(90, 64),
-    new THREE.MeshPhysicalMaterial({
-      color: 0x10240f, roughness: 1, metalness: 0, envMapIntensity: 0.3,
-      // green-tinted, softer shine so the warm lights don't turn the floor sandy
-      specularColor: 0x7fae6a, specularIntensity: 0.6,
-      roughnessMap: loadTex(floorRoughUrl, false, 45),
-      normalMap: loadTex(floorNormalUrl, false, 45),
-      normalScale: new THREE.Vector2(0.6, 0.6),
-    })
-  );
+  /* ---------- ground: polished concrete, light or dark green (colour set by setTheme) ---------- */
+  // Plain colour (no speckled colour texture): only the surface relief and shine come from the scans.
+  const groundMat = new THREE.MeshPhysicalMaterial({
+    roughness: 1, metalness: 0,
+    roughnessMap: loadTex(floorRoughUrl, false, 45),
+    normalMap: loadTex(floorNormalUrl, false, 45),
+    normalScale: new THREE.Vector2(0.6, 0.6),
+  });
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(90, 64), groundMat);
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   root.add(ground);
-  const grid = new THREE.PolarGridHelper(10, 24, 8, 96, 0x3d6a1f, 0x1f3a10);
-  const gridMat = grid.material as THREE.Material;
-  gridMat.transparent = true;
-  gridMat.opacity = 0.22;
-  grid.position.y = 0.003;
-  root.add(grid);
+  // One floor grid per look (a grid's line colours are fixed when it is made); setTheme shows one.
+  const makeGrid = (c1: number, c2: number, opacity: number) => {
+    const g = new THREE.PolarGridHelper(10, 24, 8, 96, c1, c2);
+    const mat = g.material as THREE.Material;
+    mat.transparent = true;
+    mat.opacity = opacity;
+    g.position.y = 0.003;
+    root.add(g);
+    return g;
+  };
+  const gridLight = makeGrid(0x7fa860, 0xb7cba4, 0.3);
+  const gridDark = makeGrid(0x3d6a1f, 0x1f3a10, 0.22);
+  // Floor rings: polished gold in the light look, glowing gold in the dark look.
   const ring = new THREE.Mesh(new THREE.TorusGeometry(3.7, 0.018, 8, 220), M.glow);
   ring.rotation.x = Math.PI / 2;
   ring.position.y = 0.01;
@@ -798,16 +815,68 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
   dropGeo.computeVertexNormals();
   const dropBase = (dropGeo.attributes.position.array as Float32Array).slice();
   const drop = new THREE.Mesh(dropGeo, new THREE.MeshPhysicalMaterial({
-    // Clear water tinted the light blue of the tank water. Against the dark green backdrop (see BG)
-    // see-through water would look almost black, so it gets a light blue tint and a faint blue
-    // glow of its own; a deeper, purer blue drifts toward purple in the filmic tone mapping.
-    color: 0x9fdcff, metalness: 0, roughness: 0.03, transmission: 1, thickness: 1.35, ior: 1.33,
-    attenuationColor: 0x58b8e6, attenuationDistance: 1.0, clearcoat: 1, clearcoatRoughness: 0.03,
-    emissive: 0x2f8fd0, emissiveIntensity: 0.35,
+    // Clear water tinted the light blue of the tank water. Its tint and glow differ between the
+    // light and dark looks (see setTheme); a deeper, purer blue drifts toward purple in the
+    // filmic tone mapping, so it stays light.
+    color: 0xd4f0ff, metalness: 0, roughness: 0.03, transmission: 1, thickness: 1.35, ior: 1.33,
+    attenuationColor: 0x9fd8f5, attenuationDistance: 1.6, clearcoat: 1, clearcoatRoughness: 0.03,
+    emissive: 0x6cc4f2, emissiveIntensity: 0.5,
     specularIntensity: 1, envMapIntensity: 1.6,
   }));
   drop.position.set(0, 3.1, 0);
   root.add(drop);
+
+  /* ---------- light and dark looks ---------- */
+  // How strongly the roots glow: [base, extra at stage 5]. Set by setTheme, used in update().
+  let rootGlow: [number, number] = [0.12, 0.3];
+  const dropMat = drop.material;
+  const particleMats = [ambient.material, bubbles.material, flowMat, ...doses.map((d) => d.pts.material)] as THREE.PointsMaterial[];
+  /** Apply the light (white studio) or dark (forest green) look. Safe to call at any time. */
+  function setTheme(next: boolean) {
+    dark = next;
+    BG.copy(dark ? BG_DARK : BG_LIGHT);
+    fog.color.copy(BG);
+    if (dark) {
+      hemi.color.set(0xfff4dc); hemi.groundColor.set(0x16300e); hemi.intensity = 0.35;
+      // dark polished floor with a green-tinted, softer shine so the warm lights don't turn it sandy
+      groundMat.color.set(0x10240f); groundMat.envMapIntensity = 0.3;
+      groundMat.specularColor.set(0x7fae6a); groundMat.specularIntensity = 0.6;
+      M.glow.emissiveIntensity = 2.8;
+      ring.material = M.glow; ring2.material = M.glowSoft;
+      // added light: specks, bubbles and flow glow against the dark backdrop
+      ambient.material.color.set(0xf2d58a); ambient.material.opacity = 0.55;
+      bubbles.material.color.set(0xdafff8);
+      FLOW_BLUE.set(0x7fe9ff); FLOW_GREEN.set(0xb9e07a);
+      rootMat.color.set(0xf3eedb); rootMat.sheen = 0.6; rootGlow = [0.12, 0.3];
+      // light blue tint and a faint glow of its own, or see-through water would look almost black
+      dropMat.color.set(0xd4f0ff); dropMat.attenuationColor.set(0x9fd8f5); dropMat.attenuationDistance = 1.6;
+      dropMat.emissive.set(0x6cc4f2); dropMat.emissiveIntensity = 0.5;
+    } else {
+      hemi.color.set(0xfffaf0); hemi.groundColor.set(0xe6e2d6); hemi.intensity = 0.6;
+      // light polished concrete that fades into the white backdrop
+      groundMat.color.set(0xf4f2ec); groundMat.envMapIntensity = 0.4;
+      groundMat.specularColor.set(0xffffff); groundMat.specularIntensity = 0.5;
+      M.glow.emissiveIntensity = 1.6;
+      ring.material = M.gold; ring2.material = M.gold;
+      // normal blending: added light would vanish on white
+      ambient.material.color.set(0xc39b3e); ambient.material.opacity = 0.5;
+      bubbles.material.color.set(0xffffff);
+      FLOW_BLUE.set(0x2f8fd0); FLOW_GREEN.set(0x4f8f22);
+      // warm cream, a little deeper than white so the roots stand out on the white page
+      rootMat.color.set(0xe3d0a0); rootMat.sheen = 0.3; rootGlow = [0.04, 0.08];
+      // the drop sits on a very bright backdrop, so it needs a stronger tint than the tank water
+      dropMat.color.set(0xffffff); dropMat.attenuationColor.set(0x7c9fb6); dropMat.attenuationDistance = 0.42;
+      dropMat.emissive.set(0x000000); dropMat.emissiveIntensity = 0;
+    }
+    gridLight.visible = !dark;
+    gridDark.visible = dark;
+    for (const m of particleMats) {
+      m.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending;
+      m.needsUpdate = true;
+    }
+    // the glow around bright parts would wash out the white backdrop
+    bloom.enabled = dark && TIERS[tier].bloom;
+  }
 
   /* ---------- sizing ---------- */
   let W = 1, H = 1, desktop = true;
@@ -844,7 +913,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
       composer.renderTarget1.samples = q.msaa;
       composer.reset(); // rebuilds the render targets with the new sample count
     }
-    bloom.enabled = q.bloom;
+    bloom.enabled = dark && q.bloom;
     key.castShadow = q.shadows;
     if (key.shadow.mapSize.x !== q.shadowSize) {
       key.shadow.mapSize.setScalar(q.shadowSize);
@@ -862,6 +931,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
     applyTier(next === 'auto' ? guessTier(renderer) : next);
   }
   applyTier(tier);
+  setTheme(dark);
   window.addEventListener('resize', resize);
 
   /* ---------- per-frame update ---------- */
@@ -893,7 +963,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
     /* camera */
     cameraAt(S.hero + p * 5);
     const aspect = W / H;
-    // Portrait screens: pull the camera back (Ã—1.45 compensates for the vertical view offset).
+    // Portrait screens: pull the camera back (×1.45 compensates for the vertical view offset).
     const zoom = desktop ? 1 : (1 + Math.max(0, 1 - aspect) * 1.8) * 1.45;
     camPos.sub(camTgt).multiplyScalar(zoom).add(camTgt);
     camPos.x += S.px * 0.7;
@@ -1060,7 +1130,7 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
     /* stage 5: reveal the roots: clearer glass and water, glowing roots */
     glassMat.opacity = lerp(0.14, 0.07, s5);
     waterMat.attenuationDistance = surfaceMat.attenuationDistance = lerp(1.0, 6, s5);
-    rootMat.emissiveIntensity = 0.12 + s5 * 0.3;
+    rootMat.emissiveIntensity = rootGlow[0] + s5 * rootGlow[1];
     bloom.strength = 0.5 + s5 * 0.1;
   }
 
@@ -1111,10 +1181,11 @@ export function createScene(canvas: HTMLCanvasElement, options: SceneOptions = {
     envTarget.dispose();
     (studioEnv as THREE.WebGLRenderTarget | null)?.dispose();
     pmrem.dispose();
+    Object.values(M).forEach((m) => m.dispose()); // includes the ring materials not in use
     bloom.dispose();
     composer.dispose();
     renderer.dispose();
   }
 
-  return { state, resize, dispose, setQuality };
+  return { state, resize, dispose, setQuality, setTheme };
 }

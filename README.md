@@ -39,8 +39,10 @@ The `dist/` folder is a static site: upload it to Netlify, Vercel, GitHub Pages,
 | `src/components/QualityControl.tsx` | The footer's 3D quality switch (Auto / High / Medium / Low) |
 | `src/lib/scene.ts` | The 3D scene. Each of the 5 build stages is labelled in `update()`; camera angles are in `CAM_KEYS` |
 | `src/lib/sceneTextures.ts` | Textures drawn in code: leaf veins, net-cup slots, LED board, bottle labels, brushed metal, glass smudges, water caustics |
-| `src/assets/` | Studio lighting (HDRI) and floor textures, CC0 from [Poly Haven](https://polyhaven.com): "Studio Small 09" and "Concrete Floor 01". The logo: the round main seal, `logo-seal-light.png` (cream lettering, used in the nav and footer on the green background) and `logo-seal.png` (forest-green lettering, for light backgrounds), cut from the brand artwork with transparent backgrounds. Replace them with exports from the original vector logo when available |
-| `src/components/LogoMark.tsx` | The `Brand` logo component. The nav and footer use `tone="light"`; `tone="color"` is the version for light backgrounds |
+| `src/assets/` | Studio lighting (HDRI) and floor textures, CC0 from [Poly Haven](https://polyhaven.com): "Studio Small 09" and "Concrete Floor 01". The logo: the round main seal, `logo-seal.png` (forest-green lettering, for light backgrounds) and `logo-seal-light.png` (cream lettering, for dark backgrounds), cut from the brand artwork with transparent backgrounds. Replace them with exports from the original vector logo when available |
+| `public/` | Favicons made from the round seal on its cream paper: `favicon.ico` (16, 32, 48 px browser tabs), `favicon-192.png` (Android) and `apple-touch-icon.png` (iPhone home screen) |
+| `src/components/LogoMark.tsx` | The `Brand` logo component. The nav uses `tone="auto"` (the colour seal in light mode, the cream one in dark mode); the footer, always dark, uses `tone="light"` |
+| `src/lib/theme.ts` | Follows the system light/dark setting and tells the 3D scene when it changes |
 | `src/lib/site.ts` | Smooth scroll, scroll animations, reveals, counters, cursor, nav |
 | `src/lib/sensors.ts` | The dashboard's simulated sensor data |
 | `src/lib/chart.ts` | SVG line chart with crosshair tooltip and keyboard support |
@@ -48,28 +50,31 @@ The `dist/` folder is a static site: upload it to Netlify, Vercel, GitHub Pages,
 
 ## Colour scheme
 
-The palette comes from the Harvest Pod logo, with sky blue added as a lively accent that echoes the water. All colours are CSS variables at the top of `src/style.css`.
+The site follows the system light/dark setting: white in light mode, forest green in dark mode. It switches live if the setting changes while the page is open. The palette comes from the Harvest Pod logo, with vermillion added as a lively accent. All colours are CSS variables at the top of `src/style.css`.
 
-| Colour | Hex | Variable | Where it is used |
-|---|---|---|---|
-| Page green | `#16300e` | `--bg` | Page background, and the 3D backdrop |
-| Forest surface | `#1f3d15` | `--surface` | Cards and panels |
-| Cream | `#fef8ec` | `--cream`, `--text` | Headings and body text (the paper colour of the logo) |
-| Gold | `#d9b55c` | `--accent` | Links, tags, chips, numbers (the logo drop); `--gold` `#c39b3e` for the floor rings in the 3D scene |
-| Leaf green | `#9cc95e` | `--accent-2` | Check marks and gradients (the logo leaves) |
-| Light sky blue | `#6cc4f2` | `--hot`, `--btn-bg` | Buttons, section labels, focus outlines |
-| Sky blue | `#4fb3ea` | `--sky`, `--glow-rgb` | Background glows, progress bar |
-| Forest green | `#183908` | `--forest` | Text on the sky-blue buttons (the logo lettering) |
+**How the switch works.** A small script at the top of `index.html` adds the `dark` class to `<html>` when the system is in dark mode, before the page is first drawn, so the wrong theme never flashes. The styles key off that class (`:root` is the light theme, `html.dark` the dark one), and `src/lib/theme.ts` tells the 3D scene, which has a matching look for each theme (`setTheme` in `src/lib/scene.ts`).
 
-**Theme.** The whole site uses one forest green theme (`:root`): cream text, gold and leaf-green details, sky-blue buttons and labels.
+| Colour | Light mode | Dark mode | Variable | Where it is used |
+|---|---|---|---|---|
+| Page | `#ffffff` | `#16300e` | `--bg` | Page background, and the 3D backdrop |
+| Cards and panels | `#ffffff` | `#1f3d15` | `--surface` | Cards, panels, form fields |
+| Text | `#183908` forest green | `#fef8ec` cream | `--text` | Headings and body text (the logo lettering and paper) |
+| Accent | `#366c0f` leaf green | `#d9b55c` gold | `--accent` | Links, tags, chips, numbers |
+| Second accent | `#c39b3e` gold | `#9cc95e` leaf green | `--accent-2` | Gradients, details |
+| Buttons and labels | `#d13a2c` deep vermillion (white text) | `#f2674f` bright vermillion (dark text) | `--hot`, `--btn-bg` | Buttons, section labels, focus outlines. Deeper in light mode so white text and small labels stay readable |
+| Glows | `#e34234` vermillion | the same | `--vermillion`, `--glow-rgb` | Background glows, progress bar |
 
-**Background glows.** The green fades into soft sky-blue glows: a slowly drifting layer over the hero and 3D story (`body::after`) and two glows in each content section (`.section`). Strength is the alpha value, for example `rgb(var(--glow-rgb) / 0.26)`; raise or lower it to change how strong the glows are.
+The brand colours from the logo are also available as `--forest` `#183908`, `--leaf-green` `#366c0f`, `--gold` `#c39b3e` and `--cream` `#fef8ec`. The monitoring dashboard panel and the footer use the dark theme in both modes.
 
-**3D scene.** The backdrop is the same forest green (`BG` in `src/lib/scene.ts`; its value is raised because the filmic tone mapping darkens very dark colours, so it renders as `#16300e`). The floor rings are polished gold, and the floating water drop and the tank water are light blue. The drop's tint is set in its material (`color`, `attenuationColor`, `emissive`). Very saturated blues turn purple in the scene's tone mapping, so keep it light.
+**Other details per theme.** Things such as the nav and menu backgrounds, the story panel, the check-mark icons and the project artwork backgrounds are variables too (`--nav-bg`, `--panel-bg`, `--tick`, `--art-1` to `--art-4` and others), set in the `:root` and `html.dark` blocks.
+
+**Background glows.** The page colour fades into soft vermillion glows: a slowly drifting layer over the hero and 3D story (`body::after`) and two glows in each content section (`.section`). Their strength is set by `--glow-a1` to `--glow-a3`, `--glow-s1`, `--glow-s2` and `--glow-orb`, slightly weaker in dark mode because the glows show more strongly on dark green. Raise or lower them to change how strong the glows are.
+
+**3D scene.** Light mode is a white studio with a light concrete floor and polished gold rings. Dark mode is forest green with glowing gold rings and a soft glow around bright parts (bloom). The backdrop values (`BG_LIGHT`, `BG_DARK` in `src/lib/scene.ts`) are far from the page colours on purpose: the filmic tone mapping only reaches white for very bright input and darkens very dark colours, so the values are tuned until the rendered backdrop matches the page. The water drop and tank water are light blue; the drop's tint differs per theme (see `setTheme`). Very saturated blues turn purple in the tone mapping, so keep them light.
 
 **Charts.** The dashboard's chart line colours (`src/lib/sensors.ts`) are separate from the brand palette so the three series stay easy to tell apart.
 
-To try a different accent colour, change `--sky`, `--glow-rgb`, `--hot` and `--hot-rgb` .
+To try a different accent colour, change `--vermillion`, `--glow-rgb`, `--hot`, `--hot-rgb` and `--btn-bg` in both theme blocks.
 
 ### 3D quality levels
 

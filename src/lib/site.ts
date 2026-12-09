@@ -12,6 +12,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createScene, type SceneHandle } from './scene';
 import { quality } from './quality';
+import { isDark, watchTheme } from './theme';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -55,14 +56,18 @@ export function initSite(): () => void {
   /* ---------- 3D scene ---------- */
   let scene3d: SceneHandle | null = null;
   let stopQualitySync = () => {};
+  let stopThemeSync = () => {};
   try {
     const s3 = createScene($<HTMLCanvasElement>('#webgl')!, {
       quality: quality.getPreference(),
+      dark: isDark(),
       onTierChange: (tier) => quality.setActiveTier(tier),
     });
     scene3d = s3;
     // The footer's quality control writes to the shared setting; pass changes to the scene.
     stopQualitySync = quality.subscribe(() => s3.setQuality(quality.getPreference()));
+    // Follow the system light/dark setting live.
+    stopThemeSync = watchTheme((dark) => s3.setTheme(dark));
     document.documentElement.classList.remove('no-webgl');
   } catch (err) {
     console.warn('WebGL unavailable, showing the static fallback.', err);
@@ -267,6 +272,7 @@ export function initSite(): () => void {
     ctx.revert();
     lenis.destroy();
     stopQualitySync();
+    stopThemeSync();
     scene3d?.dispose();
     quality.setActiveTier(null);
   };

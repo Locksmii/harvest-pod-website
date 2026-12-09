@@ -7,8 +7,8 @@
   --forest: #183908; /* the lettering and ring */
   --leaf-green: #366c0f; /* the leaves */
   --gold: #c39b3e;   /* the drop and the gold leaf */
-  --sky: #4fb3ea;    /* lively accent (not in the logo), echoing the water: glows, progress, highlights */
-  --glow-rgb: 79 179 234; /* sky blue, for the soft background glows */
+  --vermillion: #e34234; /* lively accent (not in the logo): glows, progress, highlights */
+  --glow-rgb: 227 66 52; /* vermillion, for the soft background glows */
 
   --radius: 22px;
   --font: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -26,9 +26,35 @@
   --critical: #dc3c3d;
 }
 
-/* Theme: deep forest green pages with cream text, gold and leaf-green details,
-   and sky blue as the lively accent (buttons, labels, glows). */
+/* Two themes that follow the system light/dark setting. A script in index.html adds the
+   `dark` class to <html> when the system is in dark mode (see src/lib/theme.ts).
+
+   Light theme (the default): white pages, forest green text, leaf green and gold details,
+   vermillion buttons and labels. */
 :root {
+  --bg: #ffffff;
+  --bg-2: #faf8f2;
+  --surface: #ffffff;
+  --ink-rgb: 24 57 8;
+  --text: #183908;
+  --text-2: #3d5333;
+  --muted: #5d6a52;
+  --accent: #366c0f;
+  --accent-rgb: 54 108 15;
+  --hot: #d13a2c;      /* vermillion, a touch deeper so white text on it and small labels stay readable */
+  --hot-rgb: 209 58 44;
+  --accent-2: #c39b3e;
+  --leaf: #5a9a2a;
+  --btn-bg: #d13a2c;
+  --btn-ink: #ffffff;
+  --em: linear-gradient(120deg, #366c0f, #9a7520);
+  --field: #ffffff;
+  --shadow: 0 22px 50px -30px rgba(24, 57, 8, 0.3);
+}
+
+/* Dark theme: forest green with cream text, gold and leaf-green details, bright vermillion buttons
+   and labels. The whole page in dark mode; the dashboard panel and footer in both modes. */
+html.dark, .dash, .footer {
   --bg: #16300e;
   --bg-2: #1a3611;
   --surface: #1f3d15;
@@ -38,21 +64,65 @@
   --muted: #a8ad96;
   --accent: #d9b55c;
   --accent-rgb: 217 181 92;
-  --hot: #6cc4f2;      /* light sky blue: reads clearly on the dark green */
-  --hot-rgb: 108 196 242;
+  --hot: #f2674f;      /* brighter vermillion: reads clearly on the dark green */
+  --hot-rgb: 242 103 79;
   --accent-2: #9cc95e;
   --leaf: #7fb04a;
-  --btn-bg: #6cc4f2;
+  --btn-bg: #f2674f;
   --btn-ink: #0b1706;
   --em: linear-gradient(120deg, #efd590, #d9b55c 50%, #9cc95e);
   --field: rgba(254, 248, 236, 0.04);
   --shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.6);
+}
 
-  /* shades worked out from the ink */
+/* Shades worked out from each theme's ink */
+:root, .dash, .footer {
   --line: rgb(var(--ink-rgb) / 0.11);
   --line-strong: rgb(var(--ink-rgb) / 0.2);
   --tint: rgb(var(--ink-rgb) / 0.05);
   --tint-strong: rgb(var(--ink-rgb) / 0.09);
+}
+.dash, .footer { color: var(--text); }
+
+/* Page-level details that differ between the themes (not used inside the dashboard or footer). */
+:root {
+  /* strength of the vermillion background glows: hero layer, content sections, dashboard orb */
+  --glow-a1: 0.42; --glow-a2: 0.35; --glow-a3: 0.2;
+  --glow-s1: 0.3; --glow-s2: 0.24; --glow-orb: 0.34;
+  --nav-bg: rgba(255, 255, 255, 0.88);
+  --menu-bg: rgba(255, 255, 255, 0.97);
+  --toggle-bg: rgba(255, 255, 255, 0.75);
+  --hero-shade: rgba(255, 255, 255, 0.55);        /* behind the hero text, over the 3D */
+  --hero-shade-mobile: rgba(255, 255, 255, 0.9);
+  --panel-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.84));
+  --panel-shadow: 0 30px 70px -35px rgba(24, 57, 8, 0.3);
+  --rail-halo: #fff;                               /* keeps the story-rail labels readable over the 3D */
+  --dash-shadow: 0 50px 110px -45px rgba(24, 57, 8, 0.6);
+  --tick: rgba(54, 108, 15, 0.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.5l2.2 2.2 4.8-5' fill='none' stroke='%23366c0f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat;
+  /* project artwork backgrounds */
+  --art-1: radial-gradient(circle at 20% 120%, #d9eac4, #f4f8ec 60%);
+  --art-2: linear-gradient(160deg, #eaf3df, #fbf7ec);
+  --art-3: radial-gradient(circle at 80% 0%, #f6e6bf, #f6f8ef 70%);
+  --art-4: linear-gradient(200deg, #e1edd3, #fcf8ee);
+}
+html.dark {
+  /* the glows show more strongly on dark green, so they are a little weaker here */
+  --glow-a1: 0.26; --glow-a2: 0.21; --glow-a3: 0.13;
+  --glow-s1: 0.19; --glow-s2: 0.15; --glow-orb: 0.21;
+  --nav-bg: rgba(22, 48, 14, 0.85);
+  --menu-bg: rgba(26, 54, 17, 0.97);
+  --toggle-bg: rgba(22, 48, 14, 0.6);
+  --hero-shade: rgba(22, 48, 14, 0.55);
+  --hero-shade-mobile: rgba(22, 48, 14, 0.9);
+  --panel-bg: linear-gradient(160deg, rgba(31, 61, 21, 0.9), rgba(22, 48, 14, 0.8));
+  --panel-shadow: 0 30px 70px -35px rgba(0, 0, 0, 0.6);
+  --rail-halo: #16300e;
+  --dash-shadow: 0 50px 110px -45px rgba(0, 0, 0, 0.7);
+  --tick: rgba(156, 201, 94, 0.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.5l2.2 2.2 4.8-5' fill='none' stroke='%239cc95e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat;
+  --art-1: radial-gradient(circle at 20% 120%, #2e5622, #1a3611 60%);
+  --art-2: linear-gradient(160deg, #27491b, #1a3611);
+  --art-3: radial-gradient(circle at 80% 0%, #46461a, #1a3611 70%);
+  --art-4: linear-gradient(200deg, #2b5221, #1a3611);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -96,15 +166,15 @@ p { margin: 0; }
 html.no-webgl #webgl { display: none; }
 html.no-webgl body { background: var(--bg); }
 
-/* Background glow: deep green with soft hints of sky blue. A fixed layer over the 3D scene
+/* Background glow: the page colour with soft hints of vermillion. A fixed layer over the 3D scene
    (between the canvas and the content) that drifts very slowly. The content sections below the
    story have their own glows (see .section). */
 body::after {
   content: ''; position: fixed; inset: -12%; z-index: 0; pointer-events: none;
   background:
-    radial-gradient(42% 48% at 10% 14%, rgb(var(--glow-rgb) / 0.26), transparent 70%),
-    radial-gradient(38% 44% at 94% 90%, rgb(var(--glow-rgb) / 0.21), transparent 70%),
-    radial-gradient(30% 30% at 62% 4%, rgb(var(--glow-rgb) / 0.13), transparent 70%);
+    radial-gradient(42% 48% at 10% 14%, rgb(var(--glow-rgb) / var(--glow-a1)), transparent 70%),
+    radial-gradient(38% 44% at 94% 90%, rgb(var(--glow-rgb) / var(--glow-a2)), transparent 70%),
+    radial-gradient(30% 30% at 62% 4%, rgb(var(--glow-rgb) / var(--glow-a3)), transparent 70%);
   animation: glow-drift 26s ease-in-out infinite alternate;
   will-change: transform;
 }
@@ -134,7 +204,7 @@ body::after {
 @media (pointer: coarse) { .cursor { display: none; } }
 
 .progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 120; }
-.progress span { display: block; height: 100%; background: linear-gradient(90deg, var(--sky), #c39b3e); transform: scaleX(0); transform-origin: left; }
+.progress span { display: block; height: 100%; background: linear-gradient(90deg, var(--vermillion), #c39b3e); transform: scaleX(0); transform-origin: left; }
 
 /* ---------- buttons ---------- */
 .btn {
@@ -159,18 +229,21 @@ body::after {
   padding: 14px clamp(20px, 4vw, 48px);
   transition: transform 0.5s var(--ease), background 0.4s, padding 0.4s;
 }
-.nav.is-scrolled { background: rgba(22, 48, 14, 0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); padding-block: 8px; }
+.nav.is-scrolled { background: var(--nav-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); padding-block: 8px; }
 .nav.is-hidden { transform: translateY(-110%); }
 .brand { display: inline-flex; align-items: center; flex: none; }
 /* the round main logo: large enough for the ring lettering and the "HP" monogram to read clearly */
 .brand-logo { display: block; height: 88px; width: 88px; transition: height 0.4s var(--ease), width 0.4s var(--ease); }
 .nav.is-scrolled .brand-logo { height: 72px; width: 72px; }
 .footer .brand-logo { height: 112px; width: 112px; }
+/* the nav shows the seal that suits the theme (see Brand tone="auto") */
+.brand-logo--on-dark, html.dark .brand-logo--on-light { display: none; }
+html.dark .brand-logo--on-dark { display: block; }
 .nav-links { display: flex; gap: 6px; }
 .nav-links a { padding: 8px 14px; border-radius: 999px; font-size: 14px; color: var(--muted); transition: color 0.3s, background 0.3s; }
 .nav-links a:hover, .nav-links a.is-active { color: var(--text); background: var(--tint-strong); }
 .nav-cta-mobile { display: none; }
-.nav-toggle { display: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-strong); background: rgba(22, 48, 14, 0.6); position: relative; }
+.nav-toggle { display: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--toggle-bg); position: relative; }
 .nav-toggle span { position: absolute; left: 13px; right: 13px; height: 2px; background: var(--text); border-radius: 2px; transition: transform 0.4s var(--ease); }
 .nav-toggle span:first-child { top: 17px; }
 .nav-toggle span:last-child { top: 25px; }
@@ -187,7 +260,7 @@ main { position: relative; z-index: 1; }
 }
 .hero::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(60% 70% at 10% 55%, rgba(22, 48, 14, 0.55), transparent 70%);
+  background: radial-gradient(60% 70% at 10% 55%, var(--hero-shade), transparent 70%);
 }
 .hero-content { max-width: 640px; }
 .hero h1 { font-size: clamp(3rem, 7.4vw, 6.6rem); line-height: 0.98; letter-spacing: -0.04em; margin-bottom: 28px; }
@@ -221,10 +294,10 @@ main { position: relative; z-index: 1; }
   width: min(460px, 100%);
   padding: 36px;
   border-radius: 28px;
-  background: linear-gradient(160deg, rgba(31, 61, 21, 0.9), rgba(22, 48, 14, 0.8));
+  background: var(--panel-bg);
   border: 1px solid var(--line);
   backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 30px 70px -35px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--panel-shadow);
 }
 .story-count { font-family: var(--display); font-size: 15px; color: var(--muted); margin-bottom: 14px; }
 .story-num { font-size: 56px; color: var(--text); font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
@@ -241,7 +314,7 @@ main { position: relative; z-index: 1; }
 .rail-fill { position: absolute; inset: 0; background: linear-gradient(var(--hot), var(--accent-2)); transform: scaleY(var(--p, 0)); transform-origin: top; border-radius: 2px; }
 .rail-btn { position: relative; display: flex; align-items: center; gap: 14px; background: none; border: 0; padding: 0; color: var(--muted); font-size: 13px; text-align: left; }
 .rail-btn i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--bg); transition: all 0.4s var(--ease); flex: none; }
-.rail-btn span { opacity: 0.55; transition: opacity 0.3s, color 0.3s; text-shadow: 0 0 10px #16300e, 0 0 3px #16300e; }
+.rail-btn span { opacity: 0.55; transition: opacity 0.3s, color 0.3s; text-shadow: 0 0 10px var(--rail-halo), 0 0 3px var(--rail-halo); }
 .rail-btn:hover span { opacity: 1; }
 .rail-btn.is-done i { border-color: var(--hot); background: var(--hot); transform: scale(0.6); }
 .rail-btn.is-active i { border-color: var(--hot); box-shadow: 0 0 0 6px rgb(var(--hot-rgb) / 0.18); background: var(--bg); }
@@ -250,17 +323,17 @@ main { position: relative; z-index: 1; }
 /* ---------- generic sections ---------- */
 .section {
   position: relative; padding: clamp(96px, 12vw, 160px) 0; overflow: hidden;
-  /* deep green with soft sky-blue glows, kept away from the edges so sections join seamlessly */
+  /* the page colour with soft vermillion glows, kept away from the edges so sections join seamlessly */
   background:
-    radial-gradient(45% 35% at 92% 32%, rgb(var(--glow-rgb) / 0.19), transparent 70%),
-    radial-gradient(40% 32% at 6% 74%, rgb(var(--glow-rgb) / 0.15), transparent 70%),
+    radial-gradient(45% 35% at 92% 32%, rgb(var(--glow-rgb) / var(--glow-s1)), transparent 70%),
+    radial-gradient(40% 32% at 6% 74%, rgb(var(--glow-rgb) / var(--glow-s2)), transparent 70%),
     var(--bg);
 }
 /* mirror the glows on alternate sections so the page doesn't feel repetitive */
 .dash-section, .projects {
   background:
-    radial-gradient(45% 35% at 8% 30%, rgb(var(--glow-rgb) / 0.19), transparent 70%),
-    radial-gradient(40% 32% at 94% 76%, rgb(var(--glow-rgb) / 0.15), transparent 70%),
+    radial-gradient(45% 35% at 8% 30%, rgb(var(--glow-rgb) / var(--glow-s1)), transparent 70%),
+    radial-gradient(40% 32% at 94% 76%, rgb(var(--glow-rgb) / var(--glow-s2)), transparent 70%),
     var(--bg);
 }
 .section-head { max-width: 720px; margin-bottom: 56px; }
@@ -293,11 +366,11 @@ main { position: relative; z-index: 1; }
 .marquee-track span:nth-child(3n + 1) { color: var(--text); -webkit-text-stroke: 0; }
 
 /* ---------- dashboard ---------- */
-.glow-orb { position: absolute; width: 700px; height: 700px; right: -200px; top: 10%; border-radius: 50%; background: radial-gradient(circle, rgb(var(--glow-rgb) / 0.21), transparent 65%); pointer-events: none; }
+.glow-orb { position: absolute; width: 700px; height: 700px; right: -200px; top: 10%; border-radius: 50%; background: radial-gradient(circle, rgb(var(--glow-rgb) / var(--glow-orb)), transparent 65%); pointer-events: none; }
 .dash {
   position: relative; padding: clamp(14px, 2vw, 24px); border-radius: 30px;
   border: 1px solid var(--line); background: linear-gradient(165deg, var(--surface), var(--bg) 60%);
-  box-shadow: 0 50px 110px -45px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--dash-shadow);
   font-family: var(--font);
 }
 .dash-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
@@ -415,20 +488,20 @@ main { position: relative; z-index: 1; }
 .project-art i:nth-child(2) { animation-delay: -3s; }
 .project-art i:nth-child(3) { animation-delay: -6s; border-radius: 40% 60% 55% 45%; }
 @keyframes float { 50% { transform: translate(12px, -14px) scale(1.06); } }
-/* project artwork: deep green backgrounds with leaf and gold shapes */
-.art-1 { background: radial-gradient(circle at 20% 120%, #2e5622, #1a3611 60%); }
+/* project artwork: soft backgrounds (see --art-1 to --art-4) with leaf and gold shapes */
+.art-1 { background: var(--art-1); }
 .art-1 i:nth-child(1) { width: 180px; height: 180px; left: 10%; top: 30%; background: radial-gradient(circle at 30% 30%, #c4e48e, #3f7a19); }
 .art-1 i:nth-child(2) { width: 90px; height: 90px; right: 18%; top: 18%; background: radial-gradient(circle at 30% 30%, #fff1c9, #c39b3e); }
 .art-1 i:nth-child(3) { width: 130px; height: 130px; right: 30%; bottom: -30px; background: radial-gradient(circle at 30% 30%, #f3dc9c, #b8882c); }
-.art-2 { background: linear-gradient(160deg, #27491b, #1a3611); }
+.art-2 { background: var(--art-2); }
 .art-2 i:nth-child(1) { width: 220px; height: 220px; right: -30px; top: -40px; background: radial-gradient(circle at 30% 30%, #9fcf6a, #2f6512); }
 .art-2 i:nth-child(2) { width: 120px; height: 120px; left: 12%; bottom: 10%; background: radial-gradient(circle at 30% 30%, #f3dc9c, #b8882c); }
 .art-2 i:nth-child(3) { width: 70px; height: 70px; left: 45%; top: 25%; background: radial-gradient(circle at 30% 30%, #ffffff, #d9c48e); }
-.art-3 { background: radial-gradient(circle at 80% 0%, #46461a, #1a3611 70%); }
+.art-3 { background: var(--art-3); }
 .art-3 i:nth-child(1) { width: 160px; height: 160px; left: 8%; top: 15%; background: radial-gradient(circle at 30% 30%, #a9d672, #2e6b14); }
 .art-3 i:nth-child(2) { width: 110px; height: 110px; left: 40%; top: 45%; background: radial-gradient(circle at 30% 30%, #d4ec9e, #5d9a2c); }
 .art-3 i:nth-child(3) { width: 150px; height: 150px; right: 6%; top: 10%; background: radial-gradient(circle at 30% 30%, #f6d48a, #b07a22); }
-.art-4 { background: linear-gradient(200deg, #2b5221, #1a3611); }
+.art-4 { background: var(--art-4); }
 .art-4 i:nth-child(1) { width: 200px; height: 200px; left: 30%; top: 20%; background: radial-gradient(circle at 30% 30%, #f0d590, #a87e26); }
 .art-4 i:nth-child(2) { width: 100px; height: 100px; left: 8%; top: 10%; background: radial-gradient(circle at 30% 30%, #f6ffd0, #9cbf4a); }
 .art-4 i:nth-child(3) { width: 120px; height: 120px; right: 8%; bottom: -10px; background: radial-gradient(circle at 30% 30%, #b9e08a, #3c7a1c); }
@@ -448,7 +521,7 @@ main { position: relative; z-index: 1; }
 .tier > p { color: var(--muted); margin-bottom: 20px; }
 .tier ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .tier li { display: flex; gap: 10px; align-items: center; font-size: 15px; }
-.tier li::before { content: ''; width: 16px; height: 16px; flex: none; border-radius: 50%; background: rgba(156, 201, 94, 0.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.5l2.2 2.2 4.8-5' fill='none' stroke='%239cc95e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; }
+.tier li::before { content: ''; width: 16px; height: 16px; flex: none; border-radius: 50%; background: var(--tick); }
 
 .contact { display: grid; grid-template-columns: 1fr 1.6fr; gap: 40px; padding: clamp(24px, 4vw, 48px); border-radius: 30px; border: 1px solid var(--line); background: linear-gradient(160deg, var(--surface), var(--bg-2)); box-shadow: var(--shadow); }
 .contact-intro h3 { font-size: 32px; margin-bottom: 14px; }
@@ -491,7 +564,7 @@ html.no-webgl .quality { display: none; }
   .nav.is-scrolled .brand-logo { height: 60px; width: 60px; }
   .nav-links {
     position: fixed; left: 12px; right: 12px; top: 100px; flex-direction: column; gap: 2px;
-    padding: 12px; border-radius: 22px; background: rgba(26, 54, 17, 0.97); border: 1px solid var(--line); box-shadow: var(--shadow);
+    padding: 12px; border-radius: 22px; background: var(--menu-bg); border: 1px solid var(--line); box-shadow: var(--shadow);
     backdrop-filter: blur(16px); opacity: 0; transform: translateY(-10px); pointer-events: none;
     transition: opacity 0.3s, transform 0.4s var(--ease);
   }
@@ -502,7 +575,7 @@ html.no-webgl .quality { display: none; }
   .nav-toggle { display: block; }
 
   .hero { align-items: flex-end; padding-bottom: 110px; }
-  .hero::before { background: linear-gradient(transparent 18%, rgba(22, 48, 14, 0.9) 45%); }
+  .hero::before { background: linear-gradient(transparent 18%, var(--hero-shade-mobile) 45%); }
   .hero-chips { gap: 20px; }
 
   .story-sticky { align-items: flex-end; padding: 80px 14px 18px; }
