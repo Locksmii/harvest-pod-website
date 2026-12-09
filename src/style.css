@@ -183,15 +183,7 @@ body::after {
   to { transform: translate3d(2.5%, -2%, 0) scale(1.06); }
 }
 
-.loader { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--bg); }
-.loader-inner { display: grid; justify-items: center; gap: 18px; color: var(--muted); font-size: 14px; }
-.loader .logo-mark { width: 56px; height: 56px; }
-.loader-bar { width: 160px; height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
-.loader-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--leaf), var(--accent)); transform: scaleX(0); transform-origin: left; }
-
-/* drop in gold, leaves in green, like the logo */
-.logo-mark path { fill: none; stroke: var(--gold); stroke-width: 3.5; stroke-linejoin: round; }
-.logo-mark .leaf { fill: var(--leaf); stroke: var(--leaf); stroke-width: 2; }
+/* The loading screen (#loader) is styled in index.html so it looks right from the first frame. */
 
 .cursor {
   position: fixed; top: 0; left: 0; z-index: 150; pointer-events: none;
@@ -236,9 +228,9 @@ body::after {
 .brand-logo { display: block; height: 88px; width: 88px; transition: height 0.4s var(--ease), width 0.4s var(--ease); }
 .nav.is-scrolled .brand-logo { height: 72px; width: 72px; }
 .footer .brand-logo { height: 112px; width: 112px; }
-/* the nav shows the seal that suits the theme (see Brand tone="auto") */
-.brand-logo--on-dark, html.dark .brand-logo--on-light { display: none; }
-html.dark .brand-logo--on-dark { display: block; }
+/* show the seal that suits the theme: the nav (Brand tone="auto") and the loading screen */
+.logo-on-dark, html.dark .logo-on-light { display: none; }
+html.dark .logo-on-dark { display: block; }
 .nav-links { display: flex; gap: 6px; }
 .nav-links a { padding: 8px 14px; border-radius: 999px; font-size: 14px; color: var(--muted); transition: color 0.3s, background 0.3s; }
 .nav-links a:hover, .nav-links a.is-active { color: var(--text); background: var(--tint-strong); }

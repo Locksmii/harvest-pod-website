@@ -14,8 +14,8 @@ export function Brand({ tone = 'color' }: { tone?: Tone }) {
   if (tone === 'auto') {
     return (
       <>
-        <Seal src={logoUrl} className="brand-logo brand-logo--on-light" />
-        <Seal src={logoLightUrl} className="brand-logo brand-logo--on-dark" hidden />
+        <Seal src={logoUrl} className="brand-logo logo-on-light" />
+        <Seal src={logoLightUrl} className="brand-logo logo-on-dark" hidden />
       </>
     );
   }

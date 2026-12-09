@@ -19,6 +19,25 @@
       q.addEventListener('change', apply);
     })();
   </script>
+  <style>
+    /* The loading screen's styles live here, not in style.css, so it is styled from the very first
+       frame (during development the stylesheet arrives a moment later). Colours match the themes. */
+    .loader { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: #ffffff; }
+    .loader-inner { display: grid; justify-items: center; gap: 18px; color: #5d6a52; font: 14px/1.6 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    .loader-inner p { margin: 0; }
+    .loader-logo { display: block; width: 112px; height: 112px; animation: loader-breathe 2.4s ease-in-out infinite; }
+    @keyframes loader-breathe { 50% { transform: scale(1.04); opacity: 0.85; } }
+    .loader-bar { width: 160px; height: 2px; background: rgba(24, 57, 8, 0.11); border-radius: 2px; overflow: hidden; }
+    .loader-bar span { display: block; height: 100%; background: linear-gradient(90deg, #5a9a2a, #366c0f); transform: scaleX(0); transform-origin: left; }
+    .loader .logo-on-dark { display: none; }
+    html.dark .loader { background: #16300e; }
+    html.dark .loader-inner { color: #a8ad96; }
+    html.dark .loader-bar { background: rgba(254, 248, 236, 0.11); }
+    html.dark .loader-bar span { background: linear-gradient(90deg, #7fb04a, #d9b55c); }
+    html.dark .loader .logo-on-light { display: none; }
+    html.dark .loader .logo-on-dark { display: block; }
+    @media (prefers-reduced-motion: reduce) { .loader-logo { animation: none; } }
+  </style>
   <!-- favicons: the round Harvest Pod seal on its cream paper -->
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
   <link rel="icon" type="image/png" href="/favicon-192.png" sizes="192x192" />
@@ -28,7 +47,9 @@
   <!-- Loader: kept outside React so it shows instantly, before the app's JavaScript has loaded. -->
   <div class="loader" id="loader" aria-hidden="true">
     <div class="loader-inner">
-      <svg class="logo-mark" viewBox="0 0 64 64"><path d="M32 8c10 13 17 22 17 32a17 17 0 0 1-34 0c0-10 7-19 17-32z" /><path class="leaf" d="M32 50V33m0 6c-5-1-8-4-8-9 5 0 8 3 8 9zm0-3c5-1 8-4 8-9-5 0-8 3-8 9z" /></svg>
+      <!-- the round seal: colour on the white theme, cream lettering on the green theme -->
+      <img class="loader-logo logo-on-light" src="/src/assets/logo-seal.png" alt="" width="288" height="288" />
+      <img class="loader-logo logo-on-dark" src="/src/assets/logo-seal-light.png" alt="" width="288" height="288" />
       <div class="loader-bar"><span></span></div>
       <p>Filling the reservoir…</p>
     </div>
